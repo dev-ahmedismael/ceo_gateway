@@ -10,6 +10,7 @@ use App\Http\Controllers\v1\ThemeController;
 use App\Http\Controllers\v1\UserController;
 use App\Http\Middleware\InitializeTenantFromHeader;
 use App\Http\Middleware\SetLocaleFromHeader;
+use App\Http\Services\v1\Kafka\KafkaProducerService;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->middleware([
@@ -33,8 +34,6 @@ Route::prefix('v1')->middleware([
 
     Route::apiResource('themes', ThemeController::class)->only('index');
 
-
-    // PROTECTED ROUTES
 
 
     Route::middleware('auth:api')->group(function () {

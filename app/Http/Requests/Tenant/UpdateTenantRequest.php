@@ -24,10 +24,24 @@ class UpdateTenantRequest extends FormRequest
         $id = $this->route('tenant')?->id;
 
         return [
-            'name' => 'required|array',
-            'name.*' => 'required|string|max:255',
-            'commercial_number' => "nullable|string|max:255|unique:tenants,commercial_number,{$id}",
-            'tax_number' => "nullable|string|max:255|unique:tenants,tax_number,{$id}",
+            'name' => ['sometimes', 'array'],
+            'name.*' => ['sometimes', 'string', 'max:255'],
+            'commercial_number' => ['sometimes', 'string', 'max:255'],
+            'tax_number' => ['sometimes', 'string', 'max:255'],
+            'currency' => ['sometimes', 'string', 'max:10'],
+            'country' => ['sometimes', 'string', 'max:100'],
+            'is_vat_registered' => ['sometimes', 'boolean'],
+            'phone' => ['nullable', 'string', 'max:50'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'tax_registeration_date' => ['nullable', 'date'],
+            'tax_first_due_date' => ['nullable', 'date'],
+            'tax_period' => ['nullable', 'string', 'max:50'],
+            'fiscal_year_end' => ['nullable', 'string', 'max:50'],
+            'building_number' => ['nullable', 'string', 'max:50'],
+            'street' => ['nullable', 'string', 'max:255'],
+            'district' => ['nullable', 'string', 'max:255'],
+            'city' => ['nullable', 'string', 'max:100'],
+            'postal_code' => ['nullable', 'string', 'max:20'],
         ];
     }
 }

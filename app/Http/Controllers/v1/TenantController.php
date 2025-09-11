@@ -7,16 +7,14 @@ use App\Http\Requests\Common\DeleteMultipleRequest;
 use App\Http\Requests\Tenant\CreateTenantRequest;
 use App\Http\Requests\Tenant\UpdateTenantRequest;
 use App\Http\Resources\TenantResource;
+use App\Http\Services\v1\Kafka\KafkaProducerService;
 use App\Http\Services\v1\TenantService;
 use App\Models\User;
 
 class TenantController extends Controller
 {
-    public function __construct(protected TenantService $tenantService)
-    {
-
-    }
-    public function store( CreateTenantRequest $request )
+    public function __construct(protected TenantService $tenantService, protected KafkaProducerService $kafka) {}
+    public function store(CreateTenantRequest $request)
     {
         $data = $request->validated();
 
@@ -24,7 +22,7 @@ class TenantController extends Controller
 
         $user = auth()->user();
 
-        $tenant->users()->attach($user['id']);
+        $tenant->users()->attach($user->id);
 
         $tenant->run(function () use ($user) {
             User::create([
@@ -37,6 +35,13 @@ class TenantController extends Controller
                 'status'     => $user->status ?? 'active',
             ]);
         });
+
+        $kafka_data = [
+            'user' => $user->toArray(),
+            'tenant' => $tenant->toArray()
+        ];
+
+        $this->kafka->publish('tenant_created', null, $kafka_data);
 
         return (new TenantResource($tenant))->additional(['message' => trans('tenant.create.success')])
             ->response()
@@ -55,7 +60,8 @@ class TenantController extends Controller
             ->setStatusCode(200);
     }
 
-    public function destroy_bulk(DeleteMultipleRequest $request) {
+    public function destroy_bulk(DeleteMultipleRequest $request)
+    {
         $validated = $request->validated();
 
         $this->tenantService->delete($validated['ids']);

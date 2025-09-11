@@ -18,7 +18,21 @@ class Tenant extends BaseTenant implements TenantWithDatabase, HasMedia
         'id',
         'name',
         'commercial_number',
-        'tax_number'
+        'tax_number',
+        'currency',
+        'country',
+        'is_vat_registered',
+        'phone',
+        'email',
+        'tax_registeration_date',
+        'tax_first_due_date',
+        'tax_period',
+        'fiscal_year_end',
+        'building_number',
+        'street',
+        'district',
+        'city',
+        'postal_code',
     ];
 
     public static function getCustomColumns(): array
@@ -27,15 +41,34 @@ class Tenant extends BaseTenant implements TenantWithDatabase, HasMedia
             'id',
             'name',
             'commercial_number',
-            'tax_number'
+            'tax_number',
+            'currency',
+            'country',
+            'is_vat_registered',
+            'phone',
+            'email',
+            'tax_registeration_date',
+            'tax_first_due_date',
+            'tax_period',
+            'fiscal_year_end',
+            'building_number',
+            'street',
+            'district',
+            'city',
+            'postal_code',
         ];
     }
 
     protected $casts = [
         'name' => 'array',
+        'is_vat_registered' => 'boolean',
+        'tax_registeration_date' => 'date',
+        'tax_first_due_date' => 'date',
     ];
 
-    public function registerMediaCollections(): void {
+
+    public function registerMediaCollections(): void
+    {
         $this->addMediaCollection('logo');
     }
 
